@@ -810,22 +810,8 @@ public partial class MainWindow : Window
 
     private static byte[]? TryReadClipboardPng()
     {
-        try
-        {
-            if (System.Windows.Clipboard.GetImage() is BitmapSource image)
-            {
-                var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(image));
-                using var stream = new MemoryStream();
-                encoder.Save(stream);
-                return stream.ToArray();
-            }
-
-        }
-        catch (System.Runtime.InteropServices.ExternalException)
-        {
-        }
-
+        // Some screenshot tools publish both a native PNG and a generic DIB.
+        // Prefer the original PNG so a stale/blank synthesized bitmap cannot mask it.
         try
         {
             var data = System.Windows.Clipboard.GetDataObject();
@@ -851,6 +837,35 @@ public partial class MainWindow : Window
                     {
                         return bytes;
                     }
+                }
+            }
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+        }
+        catch (IOException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+        catch (ArgumentException)
+        {
+        }
+
+        try
+        {
+            if (System.Windows.Clipboard.GetImage() is BitmapSource image
+                && image.PixelWidth > 0 && image.PixelHeight > 0)
+            {
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(image));
+                using var stream = new MemoryStream();
+                encoder.Save(stream);
+                var bytes = stream.ToArray();
+                if (IsValidImage(bytes))
+                {
+                    return bytes;
                 }
             }
         }

@@ -15,12 +15,18 @@ public sealed class ScreenshotThumbnailConverter : IValueConverter
 
         try
         {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
             bitmap.DecodePixelWidth = 96;
-            bitmap.UriSource = new Uri(path, UriKind.Absolute);
+            bitmap.StreamSource = stream;
             bitmap.EndInit();
+            if (bitmap.PixelWidth == 0 || bitmap.PixelHeight == 0)
+            {
+                return null;
+            }
+
             bitmap.Freeze();
             return bitmap;
         }
