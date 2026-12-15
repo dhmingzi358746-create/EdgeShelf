@@ -41,7 +41,7 @@
             </Style.Triggers>
         </Style>
     </Window.Resources>
-    <Grid Background="Transparent" AllowDrop="True" DragOver="DropZone_DragOver" Drop="DropZone_Drop" DragLeave="DropZone_DragLeave" MouseLeftButtonDown="HandleSurface_MouseLeftButtonDown">
+    <Grid Background="Transparent" AllowDrop="True" DragOver="DropZone_DragOver" Drop="DropZone_Drop" DragLeave="DropZone_DragLeave" PreviewMouseLeftButtonDown="ShelfSurface_PreviewMouseLeftButtonDown" MouseLeftButtonDown="HandleSurface_MouseLeftButtonDown">
         <!-- Nearly invisible fill keeps the transparent edge reliably hit-testable on Windows. -->
         <Border x:Name="EdgeTrigger" Width="4" HorizontalAlignment="Left" Background="#01000000" IsHitTestVisible="True" />
         <ui:Button x:Name="HandleButton" Content="←" Width="24" Height="96" HorizontalAlignment="Left" VerticalAlignment="Center" Click="HandleButton_Click" Visibility="Collapsed" Background="#CCFFFFFF" Foreground="#253044" FontSize="14" FontWeight="Bold" BorderThickness="0" ToolTip="" />
@@ -70,13 +70,20 @@
                 </StackPanel>
             </Border>
             <Grid Grid.Row="2">
-            <ListBox x:Name="ItemsList" ItemsSource="{Binding Items}" BorderThickness="0" Background="Transparent" FocusVisualStyle="{x:Null}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionMode="Extended" SelectionChanged="ItemsList_SelectionChanged" PreviewMouseMove="Items_PreviewMouseMove" PreviewMouseLeftButtonDown="Items_PreviewMouseLeftButtonDown" PreviewMouseLeftButtonUp="Items_PreviewMouseLeftButtonUp" MouseDoubleClick="Items_MouseDoubleClick">
+            <ListBox x:Name="ItemsList" ItemsSource="{Binding Items}" BorderThickness="0" Background="Transparent" FocusVisualStyle="{x:Null}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
+                     SelectionMode="Extended" SelectionChanged="ItemsList_SelectionChanged"
+                     PreviewMouseMove="Items_PreviewMouseMove" PreviewMouseLeftButtonDown="Items_PreviewMouseLeftButtonDown"
+                     PreviewMouseLeftButtonUp="Items_PreviewMouseLeftButtonUp" LostMouseCapture="Items_LostMouseCapture"
+                     MouseDoubleClick="Items_MouseDoubleClick">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ItemCardStyle}" ContextMenuOpening="Item_ContextMenuOpening">
                             <Border.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="固定 / 取消固定" Tag="pin" Click="TogglePin_Click" />
+                                    <MenuItem Header="打开文件所在位置" Tag="openLocation" Click="OpenLocation_Click" />
                                     <MenuItem Header="从侧栏移除" Tag="remove" Click="RemoveItem_Click" />
                                 </ContextMenu>
                             </Border.ContextMenu>
@@ -124,7 +131,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <Canvas x:Name="MarqueeCanvas" IsHitTestVisible="False">
+            <Canvas x:Name="MarqueeCanvas" IsHitTestVisible="False" ClipToBounds="True">
                 <Rectangle x:Name="MarqueeRectangle" Stroke="#68A7FF" StrokeThickness="1" Fill="#3068A7FF" Visibility="Collapsed" />
             </Canvas>
             </Grid>

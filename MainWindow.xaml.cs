@@ -55,8 +55,13 @@ public partial class MainWindow : Window
     private bool _marqueePending;
     private bool _marqueeAdditive;
     private bool _fileDragRequested;
+    private ShelfItem? _pendingClickItem;
     private List<ShelfItem> _dragSelection = [];
-    private List<ShelfItem> _lastMultiSelection = [];
+    private readonly System.Windows.Threading.DispatcherTimer _marqueeTimer = new() { Interval = TimeSpan.FromMilliseconds(25) };
+    private ScrollViewer? _listScroll;
+    private VirtualizingStackPanel? _rows;
+    private int _anchorIndex;
+    private int _rangeStart, _rangeEnd;
     private readonly HashSet<ShelfItem> _marqueePreservedSelection = [];
     private WpfPoint _marqueeStartPoint;
     private HwndSource? _source;
@@ -73,6 +78,12 @@ public partial class MainWindow : Window
         _settings = _settingsStore.Load();
         AppLanguage.Set(_settings.Language ?? "zh-CN");
         DataContext = this;
+        _marqueeTimer.Tick += MarqueeTimer_Tick;
+        Items.CollectionChanged += (_, _) =>
+        {
+            // A new screenshot or an expired item can shift row indices mid-drag.
+            if (_marqueeSelecting) EndPointerSelection();
+        };
 
         _applicationIcon = LoadApplicationIcon();
         _trayIcon = new Forms.NotifyIcon
@@ -121,7 +132,7 @@ public partial class MainWindow : Window
         {
             _captureRevealTimer.Stop();
             _captureRevealActive = false;
-            if (!IsMouseOver && !_isDragging && !_externalDragActive)
+            if (!IsMouseOver && !_isDragging && !_externalDragActive && !_marqueeSelecting)
             {
                 SetExpanded(false);
             }
@@ -137,6 +148,7 @@ public partial class MainWindow : Window
 
     public void DisposeResources()
     {
+        EndPointerSelection();
         _store.Save(Items);
         UnregisterClipboardListener();
         _trayIcon.Visible = false;
@@ -211,7 +223,7 @@ public partial class MainWindow : Window
 
     private void Window_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (!_isDragging && !_captureRevealActive && !_externalDragActive)
+        if (!_isDragging && !_captureRevealActive && !_externalDragActive && !_marqueeSelecting)
         {
             _collapseTimer.Start();
         }
@@ -247,6 +259,12 @@ public partial class MainWindow : Window
 
     private void SetExpanded(bool expanded, bool animate = true, bool keepHandle = false)
     {
+        if (!expanded)
+        {
+            EndPointerSelection();
+            _collapseTimer.Stop();
+        }
+
         var area = SystemParameters.WorkArea;
         var showHandle = !expanded && keepHandle;
         var targetWidth = expanded ? ExpandedWidth : showHandle ? HandleWidth : EdgeTriggerWidth;
@@ -287,6 +305,16 @@ public partial class MainWindow : Window
 
     private void Window_PreviewKeyDown(object sender, WpfKeyEventArgs e)
     {
+        if (!ContentPanel.IsVisible) return;
+
+        if (e.Key == Key.A && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            EndPointerSelection();
+            ItemsList.SelectAll();
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Delete && ItemsList.SelectedItems.Count > 0)
         {
             DeleteSelected_Click(sender, e);
@@ -339,7 +367,7 @@ public partial class MainWindow : Window
 
         foreach (var item in FindVisualAndLogicalChildren<FrameworkElement>(ItemsList))
         {
-            if (item.Tag is string key && key is "pin" or "remove" or "invalid")
+            if (item.Tag is string key && key is "pin" or "openLocation" or "remove" or "invalid")
             {
                 switch (item)
                 {
@@ -487,10 +515,48 @@ public partial class MainWindow : Window
         return false;
     }
 
+    private void ShelfSurface_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0)
+        {
+            return;
+        }
+
+        var source = e.OriginalSource as DependencyObject;
+        while (source is not null && !ReferenceEquals(source, sender))
+        {
+            if (source is Border { ContextMenu: not null }
+                or System.Windows.Controls.Primitives.ButtonBase
+                or System.Windows.Controls.Primitives.ScrollBar
+                or System.Windows.Controls.Primitives.Thumb)
+            {
+                return;
+            }
+
+            source = source is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(source)
+                : LogicalTreeHelper.GetParent(source);
+        }
+
+        ItemsList.SelectedItems.Clear();
+        _dragSelection.Clear();
+    }
+
     private void Items_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         var source = e.OriginalSource as DependencyObject;
+        for (var node = source as Visual; node != null && node != ItemsList; node = VisualTreeHelper.GetParent(node) as Visual)
+        {
+            if (node is System.Windows.Controls.Primitives.ScrollBar) return;
+        }
+
         BeginPointerSelection(e.GetPosition(null), e.GetPosition(ItemsList), source);
+
+        if (!_fileDragRequested)
+        {
+            // Item-container whitespace must not reselect a card after clearing.
+            e.Handled = true;
+        }
 
         // When starting a drag from an already-selected item, ListBox's default
         // mouse handling would collapse the multi-selection to that one item.
@@ -512,22 +578,15 @@ public partial class MainWindow : Window
     {
         _dragStartPoint = screenPoint;
         var itemContainer = source is null ? null : ItemsControl.ContainerFromElement(ItemsList, source) as ListBoxItem;
-        _fileDragRequested = itemContainer is not null && IsItemCardHit(source, itemContainer);
-        var currentSelection = ItemsList.SelectedItems.OfType<ShelfItem>().Where(item => item.Exists).ToList();
+        var isCardHit = itemContainer is not null && IsItemCardHit(source, itemContainer);
         var clickedItem = itemContainer?.DataContext as ShelfItem;
-        if (_fileDragRequested && clickedItem is not null && clickedItem.Exists
-            && _lastMultiSelection.Contains(clickedItem))
-        {
-            _dragSelection = _lastMultiSelection.Where(item => Items.Contains(item) && item.Exists).ToList();
-        }
-        else
-        {
-            _dragSelection = currentSelection;
-            if (_fileDragRequested && clickedItem is not null && clickedItem.Exists && !_dragSelection.Contains(clickedItem))
-            {
-                _dragSelection.Add(clickedItem);
-            }
-        }
+        // Decide before ListBox can select the card on mouse-down: unselected
+        // cards start a marquee, while selected cards export the selected group.
+        _fileDragRequested = isCardHit && clickedItem is not null
+            && clickedItem.Exists && ItemsList.SelectedItems.Contains(clickedItem);
+        _pendingClickItem = isCardHit && !_fileDragRequested ? clickedItem : null;
+        _dragSelection = _fileDragRequested
+            ? ItemsList.SelectedItems.OfType<ShelfItem>().Where(item => item.Exists).ToList() : [];
         _marqueePending = !_fileDragRequested;
         _marqueeAdditive = (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0;
         _marqueePreservedSelection.Clear();
@@ -539,7 +598,11 @@ public partial class MainWindow : Window
             }
         }
 
-        _marqueeStartPoint = listPoint;
+        if (!IsKeyboardFocusWithin) Focus();
+        _listScroll = FindVisualAndLogicalChildren<ScrollViewer>(ItemsList).FirstOrDefault();
+        _rows = FindVisualAndLogicalChildren<VirtualizingStackPanel>(ItemsList).FirstOrDefault();
+        _marqueeStartPoint = new WpfPoint(listPoint.X, listPoint.Y + (_listScroll?.VerticalOffset ?? 0));
+        _anchorIndex = itemContainer is null ? -1 : ItemsList.ItemContainerGenerator.IndexFromContainer(itemContainer);
     }
 
     private bool TryStartPendingDrag(WpfPoint screenPoint, WpfPoint listPoint)
@@ -559,11 +622,14 @@ public partial class MainWindow : Window
             return true;
         }
 
+        if (!ItemsList.CaptureMouse()) return false;
+        _collapseTimer.Stop();
         _marqueeSelecting = true;
+        _rangeStart = _rangeEnd = 0;
+        _marqueeTimer.Start();
         MarqueeRectangle.Visibility = Visibility.Visible;
         MarqueeRectangle.Width = 0;
         MarqueeRectangle.Height = 0;
-        ItemsList.CaptureMouse();
         if (!_marqueeAdditive)
         {
             ItemsList.SelectedItems.Clear();
@@ -621,17 +687,8 @@ public partial class MainWindow : Window
 
     private void DropHint_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        _marqueePending = false;
-        _fileDragRequested = false;
-        _dragSelection.Clear();
-        if (_marqueeSelecting)
-        {
-            _marqueeSelecting = false;
-            ItemsList.ReleaseMouseCapture();
-            MarqueeRectangle.Visibility = Visibility.Collapsed;
-            _marqueePreservedSelection.Clear();
-            e.Handled = true;
-        }
+        if (_marqueeSelecting) e.Handled = true;
+        EndPointerSelection();
     }
 
     private void StartFileDrag()
@@ -661,53 +718,132 @@ public partial class MainWindow : Window
 
     private void Items_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (_marqueePending && _pendingClickItem is { } clickedItem && Items.Contains(clickedItem))
+        {
+            if (!_marqueeAdditive)
+            {
+                ItemsList.SelectedItems.Clear();
+            }
+
+            if (!ItemsList.SelectedItems.Contains(clickedItem))
+            {
+                ItemsList.SelectedItems.Add(clickedItem);
+            }
+
+            e.Handled = true;
+        }
+
+        if (_marqueeSelecting) e.Handled = true;
+        EndPointerSelection();
+    }
+
+    private void Items_LostMouseCapture(object sender, WpfMouseEventArgs e)
+    {
+        if (_marqueeSelecting && !ItemsList.IsMouseCaptured) EndPointerSelection();
+    }
+
+    private void EndPointerSelection()
+    {
+        _pendingClickItem = null;
         _marqueePending = false;
         _fileDragRequested = false;
         _dragSelection.Clear();
-        _lastMultiSelection = ItemsList.SelectedItems.OfType<ShelfItem>().ToList();
-        if (!_marqueeSelecting)
+        _marqueePreservedSelection.Clear();
+        if (!_marqueeSelecting) return;
+
+        _marqueeSelecting = false;
+        _marqueeTimer.Stop();
+        MarqueeRectangle.Visibility = Visibility.Collapsed;
+        if (ItemsList.IsMouseCaptured) ItemsList.ReleaseMouseCapture();
+        if (!IsMouseOver) _collapseTimer.Start();
+    }
+
+    private void MarqueeTimer_Tick(object? sender, EventArgs e)
+    {
+        if (Mouse.LeftButton != MouseButtonState.Pressed || !ItemsList.IsMouseCaptured)
         {
+            EndPointerSelection();
             return;
         }
 
-        _marqueeSelecting = false;
-        ItemsList.ReleaseMouseCapture();
-        MarqueeRectangle.Visibility = Visibility.Collapsed;
-        _marqueePreservedSelection.Clear();
-        e.Handled = true;
+        ScrollMarquee(Mouse.GetPosition(ItemsList));
+    }
+
+    private void ScrollMarquee(WpfPoint point)
+    {
+        if (!_marqueeSelecting || _listScroll is null || _listScroll.ScrollableHeight <= 0) return;
+
+        // Continue scrolling with a stationary pointer. Speed increases toward either edge.
+        const double band = 40;
+        var distance = Math.Min(0, point.Y - band) + Math.Max(0, point.Y - ItemsList.ActualHeight + band);
+        var offset = _listScroll.VerticalOffset;
+        var target = Math.Clamp(offset + Math.Clamp(distance / band, -1, 1) * 24, 0, _listScroll.ScrollableHeight);
+        if (target == offset) return;
+
+        _listScroll.ScrollToVerticalOffset(target);
+        _listScroll.UpdateLayout();
+        UpdateMarqueeSelection(point);
     }
 
     private void UpdateMarqueeSelection(WpfPoint currentPoint)
     {
-        var selection = MakeRect(_marqueeStartPoint, currentPoint);
+        var origin = new WpfPoint(_marqueeStartPoint.X, _marqueeStartPoint.Y - (_listScroll?.VerticalOffset ?? 0));
+        // Keep the endpoint on the nearest visible row when reversing outside the viewport.
+        currentPoint.Y = Math.Clamp(currentPoint.Y, 0, ItemsList.ActualHeight);
+        var selection = MakeRect(origin, currentPoint);
         Canvas.SetLeft(MarqueeRectangle, selection.Left);
         Canvas.SetTop(MarqueeRectangle, selection.Top);
         MarqueeRectangle.Width = selection.Width;
         MarqueeRectangle.Height = selection.Height;
 
-        ItemsList.SelectedItems.Clear();
-        if (_marqueeAdditive)
+        selection.Intersect(new Rect(ItemsList.RenderSize));
+        var (start, end) = RowsIn(selection);
+        // Virtualized rows between the original card and the viewport still belong to the range.
+        if (start >= 0)
         {
-            foreach (var item in _marqueePreservedSelection)
+            // A drag from the drop hint or a gap starts at the first intersected row.
+            if (_anchorIndex < 0) _anchorIndex = currentPoint.Y >= origin.Y ? start : end - 1;
+            start = Math.Min(start, _anchorIndex);
+            end = Math.Max(end, _anchorIndex + 1);
+        }
+        SetMarqueeRange(Math.Max(0, start), end);
+    }
+
+    private (int Start, int End) RowsIn(Rect selection)
+    {
+        int start = -1, end = 0;
+        if (_rows is null || selection.IsEmpty) return (start, end);
+        foreach (var row in _rows.Children.OfType<ListBoxItem>())
+        {
+            var bounds = new Rect(row.TranslatePoint(new WpfPoint(), ItemsList), row.RenderSize);
+            if (!selection.IntersectsWith(bounds)) continue;
+            var index = ItemsList.ItemContainerGenerator.IndexFromContainer(row);
+            if (index < 0) continue;
+            start = start < 0 ? index : Math.Min(start, index);
+            end = Math.Max(end, index + 1);
+        }
+        return (start, end);
+    }
+
+    private void SetMarqueeRange(int start, int end)
+    {
+        // Both ranges are half-open. Skip their intersection and keep Ctrl/Shift selections.
+        void Change(int from, int to, bool select)
+        {
+            for (int i = from; i < to; i++)
             {
-                ItemsList.SelectedItems.Add(item);
+                var item = Items[i];
+                if (_marqueePreservedSelection.Contains(item)) continue;
+                if (select) ItemsList.SelectedItems.Add(item);
+                else ItemsList.SelectedItems.Remove(item);
             }
         }
 
-        foreach (var item in Items)
-        {
-            if (ItemsList.ItemContainerGenerator.ContainerFromItem(item) is not ListBoxItem container || !container.IsVisible)
-            {
-                continue;
-            }
-
-            var topLeft = container.TranslatePoint(new WpfPoint(0, 0), ItemsList);
-            var itemRect = new Rect(topLeft, new System.Windows.Size(container.ActualWidth, container.ActualHeight));
-            if (selection.IntersectsWith(itemRect))
-            {
-                ItemsList.SelectedItems.Add(item);
-            }
-        }
+        Change(_rangeStart, Math.Min(start, _rangeEnd), false);
+        Change(Math.Max(end, _rangeStart), _rangeEnd, false);
+        Change(start, Math.Min(_rangeStart, end), true);
+        Change(Math.Max(_rangeEnd, start), end, true);
+        (_rangeStart, _rangeEnd) = (start, end);
     }
 
     private static Rect MakeRect(WpfPoint first, WpfPoint second) => new(
@@ -719,11 +855,6 @@ public partial class MainWindow : Window
     private void ItemsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         var count = ItemsList.SelectedItems.Count;
-        if (count > 1)
-        {
-            _lastMultiSelection = ItemsList.SelectedItems.OfType<ShelfItem>().ToList();
-        }
-
         SelectionCountText.Text = AppLanguage.SelectionCount(count);
         DeleteSelectedButton.IsEnabled = count > 0;
     }
@@ -987,14 +1118,35 @@ public partial class MainWindow : Window
         if (sender is FrameworkElement element && element.DataContext is ShelfItem item)
         {
             ItemsList.SelectedItem = item;
-            if (element.ContextMenu is { Items.Count: >= 2 } contextMenu
-                && contextMenu.Items[0] is WpfMenuItem pinItem
-                && contextMenu.Items[1] is WpfMenuItem removeItem)
+            if (element.ContextMenu is not { } contextMenu) return;
+            foreach (var option in contextMenu.Items.OfType<WpfMenuItem>())
             {
-                pinItem.Header = AppLanguage.Text("pin");
-                removeItem.Header = AppLanguage.Text("remove");
+                if (option.Tag is not string key) continue;
+                option.Header = AppLanguage.Text(key);
+                if (key == "openLocation") option.IsEnabled = item.Exists;
             }
         }
+    }
+
+    private void OpenLocation_Click(object sender, RoutedEventArgs e)
+    {
+        if (GetContextItem(sender) is not { } item) return;
+        try
+        {
+            if (item.Exists)
+            {
+                var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+                var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(item.Path));
+                using var process = System.Diagnostics.Process.Start(explorer, $"/select,\"{path}\"");
+                return;
+            }
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // Explorer could not be started.
+        }
+        System.Windows.MessageBox.Show(this, AppLanguage.Text("locationError"), "EdgeShelf",
+            MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void TogglePin_Click(object sender, RoutedEventArgs e)

@@ -33,7 +33,7 @@ It stays collapsed when not in use. Reveal the handle to open it, or drag files 
 | --- | --- |
 | Cross-app screenshot workflow | Capture with Windows `Win + Shift + S`, WeChat `Alt + A`, QQ `Ctrl + Alt + A`, or other screenshot shortcuts; clipboard images are added automatically |
 | Files and folders | Drop multiple items from File Explorer; cards show filenames, and only the original paths are stored |
-| Box selection and multi-file drag | Select from list whitespace or the top drop-hint area, then left-drag a selected card to export the group; no Alt key required |
+| Box selection and multi-file drag | Start box selection on unselected cards, list whitespace, or the top drop-hint area; drag a selected card to export the group, or click whitespace to clear selection |
 | Collapsible edge panel | Hover reveals the handle; clicking opens the shelf; incoming file drags expand it automatically; it retracts about 3 seconds after the pointer leaves |
 | Preview and pinning | Screenshot thumbnails and double-click preview; shelf files remain draggable while previews are open; pinning prevents automatic expiry |
 | Screenshot retention | Keep captures for 1 hour, 24 hours, 7 days, or forever; the default is 24 hours |
@@ -47,8 +47,9 @@ It stays collapsed when not in use. Reveal the handle to open it, or drag files 
 1. **Open the shelf:** launch the app, move the pointer to the right-edge trigger area, and click the revealed handle. Alternatively, use **Show shelf** in the tray menu.
 2. **Capture an image:** use `Win + Shift + S`. Once the capture reaches the clipboard, it is added automatically.
 3. **Collect files:** drag files or folders from File Explorer to the right edge, wait for the shelf to expand, and drop them.
-4. **Select and export:** box-select from list whitespace or the **Drop files here** area, then left-drag any selected card to another app. Dragging directly on a file card starts a file drag, not a box selection.
-5. **Manage items:** right-click to pin or remove an item, or use **Delete selected**. With the shelf focused, `Delete` also removes the selected items. Double-click a screenshot to preview it; shelf files remain draggable while the preview is open.
+4. **Select files.** Click a card to select it or click whitespace to clear the selection. With the shelf focused, press `Ctrl + A` to select all items.
+5. **Box-select and export.** Start a selection on an unselected card, list whitespace, or the **Drop files here** area. Hold the pointer near the bottom or top of the list to keep scrolling. Release the mouse button to stop. Drag any selected card to export the group to another app.
+6. **Locate and manage files.** Right-click and choose **Open file location** to select the item in File Explorer. You can also pin or remove items from the context menu. Use **Delete selected** or `Delete` to remove selected items. Double-click a screenshot to preview it. You can still drag files while the preview is open.
 
 ### Settings
 
