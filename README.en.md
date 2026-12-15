@@ -10,6 +10,8 @@ Windows desktop · C# / WPF · .NET 10 · 中文 / English
 
 [简体中文](README.md) · **English**
 
+**Windows x64 · v0.1.2** · [Download ZIP package](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.zip) · [Download standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.exe)
+
 **Source available · Noncommercial use only** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
 </div>
@@ -64,9 +66,9 @@ The 3-second auto-collapse delay is currently built in, not user-configurable.
 
 ## Build and run
 
-**A Windows x64 Release is available.** [Download the EdgeShelf v0.1.1 package](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest/download/EdgeShelf-v0.1.1-win-x64.zip); GitHub's **Download ZIP** remains a source archive, not the app package.
+Get the Windows x64 app from [GitHub Releases](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest). **Download ZIP** under the green **Code** button contains only source code.
 
-Extract `EdgeShelf-v0.1.1-win-x64.zip` and run `EdgeShelf.exe`. This is a self-contained build, so the target computer does not need a separate .NET installation. EdgeShelf appears in the Windows notification area after startup.
+Extract the ZIP and run `EdgeShelf.exe`, or run the standalone EXE directly. Both builds include .NET. To upgrade, exit EdgeShelf from the system tray before replacing the executable. Keep its original name and location to preserve the startup shortcut.
 
 ### Requirements
 

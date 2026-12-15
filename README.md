@@ -10,6 +10,8 @@ Windows 桌面 · C# / WPF · .NET 10 · 中文 / English
 
 **简体中文** · [English](README.en.md)
 
+**Windows x64 · v0.1.2** · [下载 ZIP 安装包](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.zip) · [下载单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.exe)
+
 **源码公开 · 仅限非商业用途** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
 </div>
@@ -64,9 +66,9 @@ EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具�
 
 ## 获取与构建
 
-**已提供 Windows x64 Release。** [下载 EdgeShelf v0.1.1 安装包](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest/download/EdgeShelf-v0.1.1-win-x64.zip)；仓库的“Download ZIP”仍然是源码包，不是安装包。
+从 [GitHub Releases](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest) 下载 Windows x64 版。仓库绿色 Code 菜单下的 “Download ZIP” 仅包含源码。
 
-下载后解压 `EdgeShelf-v0.1.1-win-x64.zip`，双击其中的 `EdgeShelf.exe` 即可运行。该版本是自包含发布，目标电脑无需另外安装 .NET。首次启动后，EdgeShelf 会出现在 Windows 通知区域。
+解压 ZIP 后双击 `EdgeShelf.exe`，或直接运行单文件 EXE。两种方式都无需另装 .NET。升级时先右键托盘图标退出旧版，再用新版替换原来的程序，保留原文件名和路径即可沿用开机启动设置。
 
 ### 环境
 
