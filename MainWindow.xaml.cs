@@ -367,7 +367,7 @@ public partial class MainWindow : Window
 
         foreach (var item in FindVisualAndLogicalChildren<FrameworkElement>(ItemsList))
         {
-            if (item.Tag is string key && key is "pin" or "openLocation" or "remove" or "invalid")
+            if (item.Tag is string key && key is "pin" or "openLocation" or "combineImagesToPdf" or "remove" or "invalid")
             {
                 switch (item)
                 {
@@ -1117,13 +1117,84 @@ public partial class MainWindow : Window
     {
         if (sender is FrameworkElement element && element.DataContext is ShelfItem item)
         {
-            ItemsList.SelectedItem = item;
+            if (!ItemsList.SelectedItems.Contains(item))
+            {
+                ItemsList.SelectedItems.Clear();
+                ItemsList.SelectedItems.Add(item);
+            }
+
+            var imageCount = GetSelectedImageItems().Count;
             if (element.ContextMenu is not { } contextMenu) return;
             foreach (var option in contextMenu.Items.OfType<WpfMenuItem>())
             {
                 if (option.Tag is not string key) continue;
-                option.Header = AppLanguage.Text(key);
+                option.Header = key == "combineImagesToPdf"
+                    ? string.Format(AppLanguage.Text(key), imageCount)
+                    : AppLanguage.Text(key);
                 if (key == "openLocation") option.IsEnabled = item.Exists;
+                if (key == "combineImagesToPdf") option.IsEnabled = imageCount > 0;
+            }
+        }
+    }
+
+    private List<ShelfItem> GetSelectedImageItems() =>
+        Items.Where(ItemsList.SelectedItems.Contains)
+            .Where(item => item.Exists && (item.Kind == ShelfItemKind.Screenshot || ImagePdfService.IsSupportedImage(item.Path)))
+            .ToList();
+
+    private async void CombineImagesToPdf_Click(object sender, RoutedEventArgs e)
+    {
+        var selectedImages = GetSelectedImageItems();
+        if (selectedImages.Count == 0) return;
+
+        var saveDialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = AppLanguage.Text("savePdfTitle"),
+            Filter = "PDF (*.pdf)|*.pdf",
+            DefaultExt = ".pdf",
+            AddExtension = true,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            FileName = $"EdgeShelf-Images-{DateTime.Now:yyyyMMdd-HHmm}.pdf",
+            OverwritePrompt = true
+        };
+        if (saveDialog.ShowDialog(this) != true) return;
+
+        var outputPath = saveDialog.FileName;
+        var temporaryPath = Path.Combine(
+            Path.GetDirectoryName(outputPath)!,
+            $".{Path.GetFileNameWithoutExtension(outputPath)}-{Guid.NewGuid():N}.tmp.pdf");
+        var sourcePaths = selectedImages.Select(image => image.Path).ToArray();
+        Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        try
+        {
+            await Task.Run(() => ImagePdfService.CreatePdf(sourcePaths, temporaryPath));
+            File.Move(temporaryPath, outputPath, overwrite: true);
+
+            var pdfItem = new ShelfItem
+            {
+                Kind = ShelfItemKind.File,
+                Path = outputPath,
+                DisplayName = Path.GetFileName(outputPath),
+                CreatedUtc = DateTimeOffset.UtcNow
+            };
+            Items.Insert(0, pdfItem);
+            _store.Save(Items);
+            ItemsList.SelectedItems.Clear();
+            ItemsList.SelectedItems.Add(pdfItem);
+            System.Windows.MessageBox.Show(this, AppLanguage.Text("pdfCreated"), "EdgeShelf",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception)
+        {
+            System.Windows.MessageBox.Show(this, AppLanguage.Text("pdfCreateError"), "EdgeShelf",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            Mouse.OverrideCursor = null;
+            if (File.Exists(temporaryPath))
+            {
+                try { File.Delete(temporaryPath); } catch (IOException) { }
             }
         }
     }

@@ -3,3 +3,6 @@ Required Notice: Copyright (c) 2026 dhmingzi358746-create.
 EdgeShelf is made available under the PolyForm Noncommercial License 1.0.0.
 See LICENSE.md. Commercial use is not granted by this license.
 Third-party components retain their own licenses.
+
+TerraPDF 2.4.3 is included under the MIT License. Its license text is in
+THIRD-PARTY-LICENSES/TerraPDF-MIT.txt. Source: https://github.com/sahebansari/TerraPDF

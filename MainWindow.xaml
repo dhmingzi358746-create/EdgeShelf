@@ -84,6 +84,7 @@
                                 <ContextMenu>
                                     <MenuItem Header="固定 / 取消固定" Tag="pin" Click="TogglePin_Click" />
                                     <MenuItem Header="打开文件所在位置" Tag="openLocation" Click="OpenLocation_Click" />
+                                    <MenuItem Header="将所选图片合并为 PDF" Tag="combineImagesToPdf" Click="CombineImagesToPdf_Click" />
                                     <MenuItem Header="从侧栏移除" Tag="remove" Click="RemoveItem_Click" />
                                 </ContextMenu>
                             </Border.ContextMenu>

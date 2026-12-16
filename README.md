@@ -10,7 +10,7 @@ Windows 桌面 · C# / WPF · .NET 10 · 中文 / English
 
 **简体中文** · [English](README.en.md)
 
-**Windows x64 · v0.1.2** · [下载 ZIP 安装包](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.zip) · [下载单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.exe)
+**Windows x64 · v0.1.3** · [下载 ZIP 安装包](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [下载单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe)
 
 **源码公开 · 仅限非商业用途** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
@@ -35,6 +35,7 @@ EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具�
 | --- | --- |
 | 多软件截图收纳 | 使用 Windows `Win + Shift + S`、微信 `Alt + A`、QQ `Ctrl + Alt + A` 等截图快捷键，剪贴板中的图片自动进入侧栏 |
 | 文件与文件夹中转 | 从资源管理器拖入多个项目，卡片显示文件名；记录原路径，不另行复制原文件 |
+| 图片合并为 PDF | 选中多张图片后右键，合并为多页 PDF，生成的 PDF 会加入侧栏，可直接拖入 AI 对话 |
 | 框选与批量拖出 | 从未选中的卡片、列表空白处或顶部提示区框选；从已选卡片上左键拖出整组，单击空白处取消选中 |
 | 贴边收起 | 普通悬停显示把手，点击把手展开；外部文件拖到边缘时自动展开；鼠标离开后约 3 秒收起 |
 | 预览与固定 | 截图缩略图、双击截图预览；预览打开时仍可拖动侧栏文件；右键固定，让截图不受自动过期清理影响 |
@@ -52,6 +53,7 @@ EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具�
 4. **选择文件**。单击卡片选中，单击空白处取消选中。侧栏获得焦点后，按 `Ctrl + A` 全选。
 5. **框选并拖出**。从未选中的卡片、列表空白处或“把文件拖到这里”区域按住左键框选。按住鼠标停在列表底部或顶部可持续滚动，松手即停。从任一已选卡片拖出整组项目到目标软件。
 6. **定位和管理文件**。右键选择“打开文件所在位置”，资源管理器会打开所在文件夹并选中该项。右键还可固定或移除项目。使用“删除所选”或 `Delete` 可移除选中项。双击截图可预览，预览打开时仍可拖动侧栏里的文件。
+7. **合并图片上传**。右键任一已选图片，选择“将所选 N 张图片合并为 PDF”。程序在本机按侧栏从上到下的顺序生成 PDF，每张图片占一页。保存后 PDF 自动加入侧栏并选中，可直接拖入支持 PDF 的对话。GIF 和多页 TIFF 只取第一帧。
 
 ### 设置在哪里？
 

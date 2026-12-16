@@ -10,7 +10,7 @@ Windows desktop · C# / WPF · .NET 10 · 中文 / English
 
 [简体中文](README.md) · **English**
 
-**Windows x64 · v0.1.2** · [Download ZIP package](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.zip) · [Download standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.2/EdgeShelf-v0.1.2-win-x64.exe)
+**Windows x64 · v0.1.3** · [Download ZIP package](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [Download standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe)
 
 **Source available · Noncommercial use only** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
@@ -35,6 +35,7 @@ It stays collapsed when not in use. Reveal the handle to open it, or drag files 
 | --- | --- |
 | Cross-app screenshot workflow | Capture with Windows `Win + Shift + S`, WeChat `Alt + A`, QQ `Ctrl + Alt + A`, or other screenshot shortcuts; clipboard images are added automatically |
 | Files and folders | Drop multiple items from File Explorer; cards show filenames, and only the original paths are stored |
+| Combine images into a PDF | Select images, right-click to create a multi-page PDF, then drag the generated PDF from the shelf into an AI chat |
 | Box selection and multi-file drag | Start box selection on unselected cards, list whitespace, or the top drop-hint area; drag a selected card to export the group, or click whitespace to clear selection |
 | Collapsible edge panel | Hover reveals the handle; clicking opens the shelf; incoming file drags expand it automatically; it retracts about 3 seconds after the pointer leaves |
 | Preview and pinning | Screenshot thumbnails and double-click preview; shelf files remain draggable while previews are open; pinning prevents automatic expiry |
@@ -52,6 +53,7 @@ It stays collapsed when not in use. Reveal the handle to open it, or drag files 
 4. **Select files.** Click a card to select it or click whitespace to clear the selection. With the shelf focused, press `Ctrl + A` to select all items.
 5. **Box-select and export.** Start a selection on an unselected card, list whitespace, or the **Drop files here** area. Hold the pointer near the bottom or top of the list to keep scrolling. Release the mouse button to stop. Drag any selected card to export the group to another app.
 6. **Locate and manage files.** Right-click and choose **Open file location** to select the item in File Explorer. You can also pin or remove items from the context menu. Use **Delete selected** or `Delete` to remove selected items. Double-click a screenshot to preview it. You can still drag files while the preview is open.
+7. **Prepare images for upload.** Right-click a selected image and choose **Combine N selected images into PDF**. EdgeShelf creates one page per image locally in top-to-bottom shelf order. The saved PDF appears selected on the shelf, ready to drag into a chat that accepts PDFs. Only the first frame of a GIF or multi-page TIFF is used.
 
 ### Settings
 
