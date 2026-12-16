@@ -10,38 +10,36 @@ Windows 10 / 11 x64 · 中文 / English · No separate .NET installation needed
 
 [简体中文](README.md) · **English**
 
-**Download v0.1.3** · [Windows portable ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [Standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe) · [Latest release](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
+**Download v0.1.4** · [Windows portable ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.zip) · [Standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.exe) · [Latest release](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
 
 **Source available · Noncommercial use only** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
 </div>
 
-## Three ways to use EdgeShelf
+## From screenshots to a two-page PDF
 
-| What you need to do | How EdgeShelf helps |
-| --- | --- |
-| Take several screenshots before sending them | Capture with WeChat `Alt + A`, Windows `Win + Shift + S`, or QQ `Ctrl + Alt + A`. Images are collected when they reach the clipboard, ready to select and drag out together |
-| Send files from different folders | Drop files and folders onto the shelf, then drag any selected card to send the group to an application that accepts file drops |
-| Turn several screenshots into one PDF attachment | Select images and right-click to combine them into a PDF with one image per page. Drag the saved PDF into an AI chat or another application that accepts PDFs |
+Take screenshots with WeChat `Alt + A` or Windows `Win + Shift + S`. EdgeShelf collects each image from the clipboard. Select the ones you want on the right edge of your screen, then right-click and choose **Combine into PDF**.
 
-**Capture → Collect on the shelf → Select images → Combine into a PDF locally → Drag into a chat that accepts PDFs.**
+<table align="center">
+  <tr>
+    <th>1. Right-click a selection</th>
+    <th>2. Find the saved PDF</th>
+    <th>3. Preview both pages</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/merge-menu.png" width="238" alt="The image menu offers a PDF export" /></td>
+    <td align="center"><img src="docs/images/saved-pdf.png" width="238" alt="The new PDF is selected above two screenshots" /></td>
+    <td align="center"><a href="docs/EdgeShelf-demo.pdf"><img src="docs/images/demo-1.png" width="165" alt="Page one contains the shelf screenshot" /><br /><img src="docs/images/demo-2.png" width="165" alt="Page two contains the sample artwork" /></a></td>
+  </tr>
+</table>
 
-PDF creation runs locally. The output contains images, with no OCR or compression. Image understanding and upload limits depend on the receiving platform.
+[**Open the two-page sample PDF**](docs/EdgeShelf-demo.pdf) · The first screenshot shows the menu for one image. The sample PDF combines that screenshot and the original artwork, one per page in shelf order.
 
-## Preview
+Drag the saved PDF into an AI chat or another app that accepts PDFs. EdgeShelf creates the file locally. The receiving app determines whether it can read the images.
 
-<p align="center">
-  <img src="docs/images/edgeshelf-preview.png" alt="EdgeShelf in English: a dark edge-attached shelf with a drop area and selection controls" width="300" />
-</p>
-<p align="center"><sub>Actual application screenshot · English interface · Empty shelf</sub></p>
+**Sending files from different folders?** Drop them on the right edge of your screen, select them, and drag any selected card to send the whole group. The originals stay in place.
 
-If EdgeShelf helps you, consider giving this repository a **Star** to support future updates. Problems and suggestions are welcome in [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues).
-
-## What is EdgeShelf?
-
-EdgeShelf is a Windows desktop utility that keeps screenshots, temporary files, and folders in a collapsible shelf at the right edge of the screen. Use it to gather images or collect files from different locations before dragging them into an application that accepts file drops.
-
-It stays collapsed when idle. Click the edge handle to open it, or drag files to the edge to expand it automatically. Imported files are referenced by their original paths. Save important images separately.
+If EdgeShelf saves you time, give it a **Star** or share feedback in [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues).
 
 ## Features
 
@@ -51,7 +49,7 @@ It stays collapsed when idle. Click the edge handle to open it, or drag files to
 | Files and folders | Drop multiple items from File Explorer; cards show filenames, and only the original paths are stored |
 | Combine images into a PDF | Select images, right-click to create a multi-page PDF, then drag the generated PDF into an AI chat or another application that accepts PDFs |
 | Box selection and multi-file drag | Start box selection on unselected cards, list whitespace, or the top drop-hint area; drag a selected card to export the group, or click whitespace to clear selection |
-| Collapsible edge panel | Hover reveals the handle; clicking opens the shelf; incoming file drags expand it automatically; it retracts about 3 seconds after the pointer leaves |
+| Collapsible edge panel | Hover reveals the handle; clicking opens the shelf; incoming file drags expand it automatically; the shelf stays open while a card menu is open and retracts about 3 seconds after the menu closes and the pointer is outside |
 | Preview and pinning | Screenshot thumbnails and double-click preview; shelf files remain draggable while previews are open; pinning prevents automatic expiry |
 | Screenshot retention | Keep captures for 1 hour, 24 hours, 7 days, or forever; the default is 24 hours |
 | Tray settings | Show the shelf, toggle startup, choose retention, switch Chinese / English, or exit |
@@ -78,7 +76,7 @@ Right-click the **EdgeShelf icon in the Windows notification area**, including t
 - **Start with Windows:** enable or disable launch at sign-in.
 - **Show shelf / Exit:** reveal the window or quit the application. The top-right `×` collapses the shelf and shows its handle; click the handle to reopen it.
 
-The 3-second auto-collapse delay is currently built in, not user-configurable.
+Opening a card menu pauses auto-collapse. If you close the menu with the pointer over the shelf, the three-second countdown starts when the pointer leaves.
 
 ## Build and run
 

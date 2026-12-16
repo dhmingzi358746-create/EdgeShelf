@@ -81,7 +81,7 @@
                     <DataTemplate>
                         <Border Style="{StaticResource ItemCardStyle}" ContextMenuOpening="Item_ContextMenuOpening">
                             <Border.ContextMenu>
-                                <ContextMenu>
+                                <ContextMenu Opened="ItemMenu_Opened" Closed="ItemMenu_Closed">
                                     <MenuItem Header="固定 / 取消固定" Tag="pin" Click="TogglePin_Click" />
                                     <MenuItem Header="打开文件所在位置" Tag="openLocation" Click="OpenLocation_Click" />
                                     <MenuItem Header="将所选图片合并为 PDF" Tag="combineImagesToPdf" Click="CombineImagesToPdf_Click" />

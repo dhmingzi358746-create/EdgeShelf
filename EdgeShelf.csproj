@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>EdgeShelf</AssemblyName>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <RootNamespace>EdgeShelf</RootNamespace>
     <ApplicationIcon>Assets\EdgeShelf.ico</ApplicationIcon>
   </PropertyGroup>

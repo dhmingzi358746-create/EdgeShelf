@@ -43,6 +43,7 @@ public partial class MainWindow : Window
     private readonly System.Windows.Threading.DispatcherTimer _stateTimer;
     private readonly System.Windows.Threading.DispatcherTimer _collapseTimer;
     private readonly System.Windows.Threading.DispatcherTimer _captureRevealTimer;
+    private WpfContextMenu? _openItemMenu;
     private const double ExpandedWidth = 360;
     private const double HandleWidth = 24;
     private const double EdgeTriggerWidth = 4;
@@ -125,14 +126,14 @@ public partial class MainWindow : Window
         _collapseTimer.Tick += (_, _) =>
         {
             _collapseTimer.Stop();
-            SetExpanded(false);
+            if (CanAutoCollapse) SetExpanded(false);
         };
         _captureRevealTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _captureRevealTimer.Tick += (_, _) =>
         {
             _captureRevealTimer.Stop();
             _captureRevealActive = false;
-            if (!IsMouseOver && !_isDragging && !_externalDragActive && !_marqueeSelecting)
+            if (CanAutoCollapse)
             {
                 SetExpanded(false);
             }
@@ -202,19 +203,42 @@ public partial class MainWindow : Window
         Topmost = false;
         Topmost = true;
         Activate();
-        _captureRevealTimer.Stop();
-        if (!IsMouseOver)
+        CancelAutoCollapse();
+        if (_openItemMenu is null && !IsMouseOver)
         {
             _captureRevealActive = true;
             _captureRevealTimer.Start();
         }
     }
 
-    private void Window_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    // The context menu lives in a separate popup, outside the window's mouse hit test.
+    private bool CanAutoCollapse => _openItemMenu is null && !IsMouseOver
+        && !_isDragging && !_externalDragActive && !_marqueeSelecting;
+
+    private void ItemMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        _openItemMenu = (WpfContextMenu)sender;
+        CancelAutoCollapse();
+    }
+
+    private void ItemMenu_Closed(object sender, RoutedEventArgs e)
+    {
+        if (!ReferenceEquals(sender, _openItemMenu)) return;
+        _openItemMenu = null;
+        if (ContentPanel.IsVisible && CanAutoCollapse && !_captureRevealActive)
+            _collapseTimer.Start();
+    }
+
+    private void CancelAutoCollapse()
     {
         _collapseTimer.Stop();
         _captureRevealTimer.Stop();
         _captureRevealActive = false;
+    }
+
+    private void Window_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        CancelAutoCollapse();
         if (ContentPanel.Visibility != Visibility.Visible)
         {
             RevealHandle();
@@ -223,7 +247,7 @@ public partial class MainWindow : Window
 
     private void Window_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (!_isDragging && !_captureRevealActive && !_externalDragActive && !_marqueeSelecting)
+        if (CanAutoCollapse && !_captureRevealActive)
         {
             _collapseTimer.Start();
         }
@@ -297,9 +321,7 @@ public partial class MainWindow : Window
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
-        _collapseTimer.Stop();
-        _captureRevealTimer.Stop();
-        _captureRevealActive = false;
+        CancelAutoCollapse();
         SetExpanded(false, keepHandle: true);
     }
 

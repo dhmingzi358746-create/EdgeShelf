@@ -10,38 +10,36 @@ Windows 10 / 11 x64 · 中文 / English · 无需另装 .NET
 
 **简体中文** · [English](README.en.md)
 
-**立即下载 v0.1.3** · [Windows 便携 ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe) · [查看最新版本](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
+**立即下载 v0.1.4** · [Windows 便携 ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.zip) · [单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.exe) · [查看最新版本](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
 
 **源码公开 · 仅限非商业用途** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
 </div>
 
-## 三个使用场景
+## 从截图到两页 PDF
 
-| 你要做的事 | 用 EdgeShelf 完成 |
-| --- | --- |
-| 连续截几张图，整理好再发送 | 使用微信 `Alt + A`、Windows `Win + Shift + S` 或 QQ `Ctrl + Alt + A` 截图，图片进入剪贴板后自动加入侧栏，选好后批量拖出 |
-| 发送分散在不同文件夹里的文件 | 把文件和文件夹依次拖进侧栏，再从已选卡片拖出整组到支持文件拖放的软件 |
-| 把多张截图整理为一个 PDF 附件 | 选中图片后右键合并为 PDF，每张图片一页，保存后直接从侧栏拖入支持 PDF 的 AI 对话或其他软件 |
+用微信 `Alt + A` 或 Windows `Win + Shift + S` 连续截图。图片进入剪贴板后会自动出现在屏幕右侧，框选要保留的几张，右键选择**合并为 PDF**。
 
-**截图 → 侧栏收纳 → 选中图片 → 本地合并 PDF → 拖入支持 PDF 的对话。**
+<table align="center">
+  <tr>
+    <th>① 右键选中图片</th>
+    <th>② 保存后自动选中 PDF</th>
+    <th>③ 查看两页成品</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/merge-menu.png" width="238" alt="图片卡片的右键菜单中显示合并为 PDF" /></td>
+    <td align="center"><img src="docs/images/saved-pdf.png" width="238" alt="保存的 PDF 位于两张截图上方并已选中" /></td>
+    <td align="center"><a href="docs/EdgeShelf-demo.pdf"><img src="docs/images/demo-1.png" width="165" alt="第一页为侧栏截图" /><br /><img src="docs/images/demo-2.png" width="165" alt="第二页为示例图案" /></a></td>
+  </tr>
+</table>
 
-PDF 合并在本机完成。生成的是图片 PDF，不进行 OCR 或压缩，能否读取图片内容及上传限制取决于接收平台。
+[**打开两页 PDF 示例**](docs/EdgeShelf-demo.pdf) · 左图展示单张图片的菜单。示例 PDF 合并了这张菜单截图和原图，每张一页，顺序与侧栏从上到下一致。
 
-## 项目预览
+保存后，直接把 PDF 拖到支持 PDF 的 AI 对话或其他应用。合并在本机完成，接收平台决定能否识别图片内容。
 
-<p align="center">
-  <img src="docs/images/edgeshelf-preview.png" alt="EdgeShelf 英文界面预览：深色贴边侧栏，顶部文件拖入区域与底部选择操作栏" width="300" />
-</p>
-<p align="center"><sub>实际应用截图 · 英文界面 · 空侧栏状态</sub></p>
+**要一起发送不同文件夹里的文件？** 把它们依次拖到屏幕右侧，选好后拖动任一已选卡片，就能一次送出整组文件。原文件留在原处。
 
-如果 EdgeShelf 对你有帮助，欢迎在本仓库点 **Star** 支持后续更新。使用问题和建议也欢迎提交到 [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues)。
-
-## EdgeShelf 是什么？
-
-EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具。它把截图、临时文件和文件夹集中到一个可收起的侧栏中，适合整理待发送图片、汇集不同目录的文件，再拖到支持文件拖放的软件中。
-
-平时收起，需要时点击屏幕边缘的把手展开，也可以拖着文件靠近边缘自动展开。文件按原路径引用，重要图片请另存备份。
+如果 EdgeShelf 帮你省了时间，欢迎点 **Star** 支持更新，或到 [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues) 分享使用反馈。
 
 ## 核心功能
 
@@ -51,7 +49,7 @@ EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具�
 | 文件与文件夹中转 | 从资源管理器拖入多个项目，卡片显示文件名；记录原路径，不另行复制原文件 |
 | 图片合并为 PDF | 选中多张图片后右键，合并为多页 PDF，生成的 PDF 会加入侧栏，可拖入支持 PDF 的 AI 对话或其他软件 |
 | 框选与批量拖出 | 从未选中的卡片、列表空白处或顶部提示区框选；从已选卡片上左键拖出整组，单击空白处取消选中 |
-| 贴边收起 | 普通悬停显示把手，点击把手展开；外部文件拖到边缘时自动展开；鼠标离开后约 3 秒收起 |
+| 贴边收起 | 普通悬停显示把手，点击把手展开；外部文件拖到边缘时自动展开；卡片右键菜单打开时保持展开，菜单关闭且鼠标移出侧栏后约 3 秒收起 |
 | 预览与固定 | 截图缩略图、双击截图预览；预览打开时仍可拖动侧栏文件；右键固定，让截图不受自动过期清理影响 |
 | 保留时间 | 截图可保留 1 小时、24 小时、7 天或永久，默认 24 小时 |
 | 托盘设置 | 支持显示侧栏、开机启动、截图保留时间、中文 / English 切换和退出 |
@@ -78,7 +76,7 @@ EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具�
 - **开机启动**：开启或关闭 Windows 登录后启动。
 - **显示侧栏 / 退出**：重新显示窗口或完全退出程序。右上角 `×` 收起侧栏并显示把手，点击把手可重新展开，不退出应用。
 
-3 秒收起延时目前是程序内置值，尚未提供自定义设置。
+右键菜单打开时暂停自动收起。关闭菜单时，如果鼠标还在侧栏内，移出后才开始 3 秒倒计时。
 
 ## 获取与构建
 
