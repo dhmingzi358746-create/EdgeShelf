@@ -2,19 +2,31 @@
 
 # EdgeShelf
 
-**屏幕边缘的截图与文件中转站**
+**Windows 贴边侧栏，让截图和文件随手收纳、批量拖出**
 
-截图后随手收纳，选好文件直接拖出，不用反复打开文件夹。
+微信截图自动收纳，跨文件夹集中选取，多张图片在本地合并成 PDF。
 
-Windows 桌面 · C# / WPF · .NET 10 · 中文 / English
+Windows 10 / 11 x64 · 中文 / English · 无需另装 .NET
 
 **简体中文** · [English](README.en.md)
 
-**Windows x64 · v0.1.3** · [下载 ZIP 安装包](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [下载单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe)
+**立即下载 v0.1.3** · [Windows 便携 ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe) · [查看最新版本](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
 
 **源码公开 · 仅限非商业用途** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
 </div>
+
+## 三个使用场景
+
+| 你要做的事 | 用 EdgeShelf 完成 |
+| --- | --- |
+| 连续截几张图，整理好再发送 | 使用微信 `Alt + A`、Windows `Win + Shift + S` 或 QQ `Ctrl + Alt + A` 截图，图片进入剪贴板后自动加入侧栏，选好后批量拖出 |
+| 发送分散在不同文件夹里的文件 | 把文件和文件夹依次拖进侧栏，再从已选卡片拖出整组到支持文件拖放的软件 |
+| 把多张截图整理为一个 PDF 附件 | 选中图片后右键合并为 PDF，每张图片一页，保存后直接从侧栏拖入支持 PDF 的 AI 对话或其他软件 |
+
+**截图 → 侧栏收纳 → 选中图片 → 本地合并 PDF → 拖入支持 PDF 的对话。**
+
+PDF 合并在本机完成。生成的是图片 PDF，不进行 OCR 或压缩，能否读取图片内容及上传限制取决于接收平台。
 
 ## 项目预览
 
@@ -23,11 +35,13 @@ Windows 桌面 · C# / WPF · .NET 10 · 中文 / English
 </p>
 <p align="center"><sub>实际应用截图 · 英文界面 · 空侧栏状态</sub></p>
 
+如果 EdgeShelf 对你有帮助，欢迎在本仓库点 **Star** 支持后续更新。使用问题和建议也欢迎提交到 [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues)。
+
 ## EdgeShelf 是什么？
 
 EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具。它把截图、临时文件和文件夹集中到一个可收起的侧栏中，适合整理待发送图片、汇集不同目录的文件，再拖到支持文件拖放的软件中。
 
-平时收起不占用整块屏幕；需要时从边缘唤出把手，或拖着文件靠近边缘展开。它是临时中转站，不是云盘，也不是文件备份工具。
+平时收起，需要时点击屏幕边缘的把手展开，也可以拖着文件靠近边缘自动展开。文件按原路径引用，重要图片请另存备份。
 
 ## 核心功能
 
@@ -35,7 +49,7 @@ EdgeShelf 是一个运行在 Windows 屏幕右侧的截图与文件暂存工具�
 | --- | --- |
 | 多软件截图收纳 | 使用 Windows `Win + Shift + S`、微信 `Alt + A`、QQ `Ctrl + Alt + A` 等截图快捷键，剪贴板中的图片自动进入侧栏 |
 | 文件与文件夹中转 | 从资源管理器拖入多个项目，卡片显示文件名；记录原路径，不另行复制原文件 |
-| 图片合并为 PDF | 选中多张图片后右键，合并为多页 PDF，生成的 PDF 会加入侧栏，可直接拖入 AI 对话 |
+| 图片合并为 PDF | 选中多张图片后右键，合并为多页 PDF，生成的 PDF 会加入侧栏，可拖入支持 PDF 的 AI 对话或其他软件 |
 | 框选与批量拖出 | 从未选中的卡片、列表空白处或顶部提示区框选；从已选卡片上左键拖出整组，单击空白处取消选中 |
 | 贴边收起 | 普通悬停显示把手，点击把手展开；外部文件拖到边缘时自动展开；鼠标离开后约 3 秒收起 |
 | 预览与固定 | 截图缩略图、双击截图预览；预览打开时仍可拖动侧栏文件；右键固定，让截图不受自动过期清理影响 |
@@ -133,6 +147,8 @@ bin/Release/net10.0-windows/win-x64/publish/EdgeShelf.exe
 项目仍在迭代中，目前聚焦 Windows 右侧贴边交互；多显示器、不同 DPI 和不同软件的拖放兼容性仍需更多验证。暂不提供 macOS / Linux 版本、云同步或独立设置窗口。
 
 欢迎通过 [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues) 反馈问题或提出需求。建议附上 Windows 版本、显示缩放比例、目标软件、复现步骤和脱敏截图；请勿上传完整的个人缓存或含敏感路径的配置。
+
+想向朋友或社区介绍这个工具，可以使用 [中文项目介绍稿](docs/SHARING.zh-CN.md)。
 
 ## 许可与致谢
 

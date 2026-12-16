@@ -2,19 +2,31 @@
 
 # EdgeShelf
 
-**A screenshot and file shelf at the edge of your screen**
+**A Windows edge shelf for collecting screenshots and dragging files in batches**
 
-Keep screenshots and files within reach, then drag them where you need them.
+Collect WeChat screenshots, gather files from different folders, and combine images into a PDF locally.
 
-Windows desktop · C# / WPF · .NET 10 · 中文 / English
+Windows 10 / 11 x64 · 中文 / English · No separate .NET installation needed
 
 [简体中文](README.md) · **English**
 
-**Windows x64 · v0.1.3** · [Download ZIP package](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [Download standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe)
+**Download v0.1.3** · [Windows portable ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.zip) · [Standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.3/EdgeShelf-v0.1.3-win-x64.exe) · [Latest release](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
 
 **Source available · Noncommercial use only** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
 </div>
+
+## Three ways to use EdgeShelf
+
+| What you need to do | How EdgeShelf helps |
+| --- | --- |
+| Take several screenshots before sending them | Capture with WeChat `Alt + A`, Windows `Win + Shift + S`, or QQ `Ctrl + Alt + A`. Images are collected when they reach the clipboard, ready to select and drag out together |
+| Send files from different folders | Drop files and folders onto the shelf, then drag any selected card to send the group to an application that accepts file drops |
+| Turn several screenshots into one PDF attachment | Select images and right-click to combine them into a PDF with one image per page. Drag the saved PDF into an AI chat or another application that accepts PDFs |
+
+**Capture → Collect on the shelf → Select images → Combine into a PDF locally → Drag into a chat that accepts PDFs.**
+
+PDF creation runs locally. The output contains images, with no OCR or compression. Image understanding and upload limits depend on the receiving platform.
 
 ## Preview
 
@@ -23,11 +35,13 @@ Windows desktop · C# / WPF · .NET 10 · 中文 / English
 </p>
 <p align="center"><sub>Actual application screenshot · English interface · Empty shelf</sub></p>
 
+If EdgeShelf helps you, consider giving this repository a **Star** to support future updates. Problems and suggestions are welcome in [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues).
+
 ## What is EdgeShelf?
 
 EdgeShelf is a Windows desktop utility that keeps screenshots, temporary files, and folders in a collapsible shelf at the right edge of the screen. Use it to gather images or collect files from different locations before dragging them into an application that accepts file drops.
 
-It stays collapsed when not in use. Reveal the handle to open it, or drag files to the edge to expand it automatically. It is a temporary transfer shelf, not a cloud drive or backup tool.
+It stays collapsed when idle. Click the edge handle to open it, or drag files to the edge to expand it automatically. Imported files are referenced by their original paths. Save important images separately.
 
 ## Features
 
@@ -35,7 +49,7 @@ It stays collapsed when not in use. Reveal the handle to open it, or drag files 
 | --- | --- |
 | Cross-app screenshot workflow | Capture with Windows `Win + Shift + S`, WeChat `Alt + A`, QQ `Ctrl + Alt + A`, or other screenshot shortcuts; clipboard images are added automatically |
 | Files and folders | Drop multiple items from File Explorer; cards show filenames, and only the original paths are stored |
-| Combine images into a PDF | Select images, right-click to create a multi-page PDF, then drag the generated PDF from the shelf into an AI chat |
+| Combine images into a PDF | Select images, right-click to create a multi-page PDF, then drag the generated PDF into an AI chat or another application that accepts PDFs |
 | Box selection and multi-file drag | Start box selection on unselected cards, list whitespace, or the top drop-hint area; drag a selected card to export the group, or click whitespace to clear selection |
 | Collapsible edge panel | Hover reveals the handle; clicking opens the shelf; incoming file drags expand it automatically; it retracts about 3 seconds after the pointer leaves |
 | Preview and pinning | Screenshot thumbnails and double-click preview; shelf files remain draggable while previews are open; pinning prevents automatic expiry |
@@ -131,6 +145,8 @@ This package includes the .NET runtime, so the target computer does not need a s
 EdgeShelf is under active iteration and currently focuses on a right-edge Windows workflow. Multi-monitor setups, different DPI settings, and receiving applications need further compatibility testing. There is no macOS / Linux version, cloud sync, or separate settings window at present.
 
 Report problems or suggest improvements through [Issues](https://github.com/dhmingzi358746-create/EdgeShelf/issues). Include your Windows version, display scaling, receiving app, reproduction steps, and a redacted screenshot where useful. Do not attach a complete personal cache or configuration containing sensitive paths.
+
+For a ready-to-use Chinese introduction, see the [project introduction](docs/SHARING.zh-CN.md).
 
 ## License and acknowledgements
 
