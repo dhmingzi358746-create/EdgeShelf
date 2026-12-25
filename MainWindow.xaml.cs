@@ -537,62 +537,39 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private void ShelfSurface_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void Window_Deactivated(object? sender, EventArgs e)
     {
-        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0)
+        // A mouse click outside the shelf, including on the desktop.
+        if (Mouse.LeftButton == MouseButtonState.Pressed && !IsMouseOver
+            && _openItemMenu is null && !_isDragging && !_marqueeSelecting)
         {
-            return;
+            EndPointerSelection();
+            ItemsList.UnselectAll();
         }
-
-        var source = e.OriginalSource as DependencyObject;
-        while (source is not null && !ReferenceEquals(source, sender))
-        {
-            if (source is Border { ContextMenu: not null }
-                or System.Windows.Controls.Primitives.ButtonBase
-                or System.Windows.Controls.Primitives.ScrollBar
-                or System.Windows.Controls.Primitives.Thumb)
-            {
-                return;
-            }
-
-            source = source is Visual or System.Windows.Media.Media3D.Visual3D
-                ? VisualTreeHelper.GetParent(source)
-                : LogicalTreeHelper.GetParent(source);
-        }
-
-        ClearSelection();
     }
 
-    private void Items_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void ShelfSurface_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (!ContentPanel.IsVisible) return;
+        EndPointerSelection();
         var source = e.OriginalSource as DependencyObject;
-        for (var node = source as Visual; node != null && node != ItemsList; node = VisualTreeHelper.GetParent(node) as Visual)
+        for (var node = source; node is not null && node != ShelfSurface;)
         {
-            if (node is System.Windows.Controls.Primitives.ScrollBar) return;
+            if (node is System.Windows.Controls.Primitives.ButtonBase
+                or System.Windows.Controls.Primitives.ScrollBar
+                or System.Windows.Controls.Primitives.Thumb) return;
+
+            node = node is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(node)
+                : LogicalTreeHelper.GetParent(node);
         }
 
         BeginPointerSelection(e.GetPosition(null), e.GetPosition(ItemsList), source);
+        if (!_fileDragRequested && _pendingClickItem is null && !_marqueeAdditive)
+            ItemsList.UnselectAll();
 
-        if (!_fileDragRequested)
-        {
-            // Item-container whitespace must not reselect a card after clearing.
-            e.Handled = true;
-        }
-
-        // When starting a drag from an already-selected item, ListBox's default
-        // mouse handling would collapse the multi-selection to that one item.
-        // Keep the whole selection visually active so all selected files drag together.
-        if (_fileDragRequested && _dragSelection.Count > 1)
-        {
-            var itemContainer = source is null
-                ? null
-                : ItemsControl.ContainerFromElement(ItemsList, source) as ListBoxItem;
-            if (itemContainer?.DataContext is ShelfItem clickedItem
-                && ItemsList.SelectedItems.Contains(clickedItem))
-            {
-                e.Handled = true;
-            }
-        }
+        // Don't let a click on padding or a gap select the row underneath.
+        e.Handled = !_fileDragRequested || _dragSelection.Count > 1;
     }
 
     private void BeginPointerSelection(WpfPoint screenPoint, WpfPoint listPoint, DependencyObject? source)
@@ -643,7 +620,9 @@ public partial class MainWindow : Window
             return true;
         }
 
-        if (!ItemsList.CaptureMouse()) return false;
+        // ListBox capture also starts WPF's own drag selection and edge scroll,
+        // which can replace the marquee with a single focused row.
+        if (!ShelfSurface.CaptureMouse()) return false;
         _collapseTimer.Stop();
         _marqueeSelecting = true;
         _rangeStart = _rangeEnd = 0;
@@ -692,31 +671,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void DropHint_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        BeginPointerSelection(e.GetPosition(null), e.GetPosition(ItemsList), null);
-        e.Handled = true;
-    }
-
-    private void DropHint_PreviewMouseMove(object sender, WpfMouseEventArgs e)
-    {
-        if (e.LeftButton == MouseButtonState.Pressed && TryStartPendingDrag(e.GetPosition(null), e.GetPosition(ItemsList)))
-        {
-            e.Handled = true;
-        }
-    }
-
-    private void DropHint_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-    {
-        if (_marqueePending && _pendingClickItem is null)
-        {
-            ClearSelection();
-        }
-
-        if (_marqueeSelecting) e.Handled = true;
-        EndPointerSelection();
-    }
-
     private void StartFileDrag()
     {
         var selected = _dragSelection;
@@ -739,6 +693,7 @@ public partial class MainWindow : Window
         finally
         {
             _isDragging = false;
+            EndPointerSelection();
         }
     }
 
@@ -759,13 +714,8 @@ public partial class MainWindow : Window
             e.Handled = true;
         }
 
-        // A click on list whitespace cancels the current selection. A drag
-        // from that same whitespace has already left the pending state and
-        // keeps the new marquee selection.
-        if (_marqueePending && _pendingClickItem is null)
-        {
-            ClearSelection();
-        }
+        if (_marqueePending && _pendingClickItem is null && !_marqueeAdditive)
+            e.Handled = true;
 
         if (_marqueeSelecting) e.Handled = true;
         EndPointerSelection();
@@ -773,7 +723,7 @@ public partial class MainWindow : Window
 
     private void Items_LostMouseCapture(object sender, WpfMouseEventArgs e)
     {
-        if (_marqueeSelecting && !ItemsList.IsMouseCaptured) EndPointerSelection();
+        if (_marqueeSelecting && !ShelfSurface.IsMouseCaptured) EndPointerSelection();
     }
 
     private void EndPointerSelection()
@@ -788,13 +738,13 @@ public partial class MainWindow : Window
         _marqueeSelecting = false;
         _marqueeTimer.Stop();
         MarqueeRectangle.Visibility = Visibility.Collapsed;
-        if (ItemsList.IsMouseCaptured) ItemsList.ReleaseMouseCapture();
+        if (ShelfSurface.IsMouseCaptured) ShelfSurface.ReleaseMouseCapture();
         if (!IsMouseOver) _collapseTimer.Start();
     }
 
     private void MarqueeTimer_Tick(object? sender, EventArgs e)
     {
-        if (Mouse.LeftButton != MouseButtonState.Pressed || !ItemsList.IsMouseCaptured)
+        if (Mouse.LeftButton != MouseButtonState.Pressed || !ShelfSurface.IsMouseCaptured)
         {
             EndPointerSelection();
             return;
@@ -836,22 +786,23 @@ public partial class MainWindow : Window
 
         selection.Intersect(new Rect(ItemsList.RenderSize));
         var (start, end) = RowsIn(selection);
-        // Virtualized rows can be empty for one layout frame while scrolling.
-        // Keep the previous range and let the timer retry instead of removing
-        // all selected items for that transient frame.
-        if (start < 0 || end <= start)
+        if (start < 0)
         {
+            // A virtualized layout can temporarily have no rows during scrolling.
+            if (selection.IsEmpty || _listScroll?.ScrollableHeight == 0)
+                SetMarqueeRange(0, 0);
             return;
         }
-        // Virtualized rows between the original card and the viewport still belong to the range.
-        if (start >= 0)
+
+        // Include the edge item even when the viewport ends inside a row margin.
+        if (_listScroll is { } scroll)
         {
-            // A drag from the drop hint or a gap starts at the first intersected row.
-            if (_anchorIndex < 0) _anchorIndex = currentPoint.Y >= origin.Y ? start : end - 1;
-            start = Math.Min(start, _anchorIndex);
-            end = Math.Max(end, _anchorIndex + 1);
+            if (selection.Top <= 0 && scroll.VerticalOffset <= 0) start = 0;
+            if (selection.Bottom >= ItemsList.ActualHeight && scroll.VerticalOffset >= scroll.ScrollableHeight)
+                end = Items.Count;
         }
-        SetMarqueeRange(Math.Max(0, start), end);
+        if (_anchorIndex < 0) _anchorIndex = currentPoint.Y >= origin.Y ? start : end - 1;
+        SetMarqueeRange(Math.Min(start, _anchorIndex), Math.Max(end, _anchorIndex + 1));
     }
 
     private (int Start, int End) RowsIn(Rect selection)
@@ -889,12 +840,6 @@ public partial class MainWindow : Window
         Change(start, Math.Min(_rangeStart, end), true);
         Change(Math.Max(_rangeEnd, start), end, true);
         (_rangeStart, _rangeEnd) = (start, end);
-    }
-
-    private void ClearSelection()
-    {
-        ItemsList.SelectedItems.Clear();
-        _dragSelection.Clear();
     }
 
     private static Rect MakeRect(WpfPoint first, WpfPoint second) => new(

@@ -21,7 +21,7 @@
         DragOver="DropZone_DragOver"
         Drop="DropZone_Drop"
         DragLeave="DropZone_DragLeave"
-        ShowActivated="False"
+        ShowActivated="False" Deactivated="Window_Deactivated"
         PreviewKeyDown="Window_PreviewKeyDown"
         MouseEnter="Window_MouseEnter"
         MouseLeave="Window_MouseLeave">
@@ -41,7 +41,9 @@
             </Style.Triggers>
         </Style>
     </Window.Resources>
-    <Grid Background="Transparent" AllowDrop="True" DragOver="DropZone_DragOver" Drop="DropZone_Drop" DragLeave="DropZone_DragLeave" PreviewMouseLeftButtonDown="ShelfSurface_PreviewMouseLeftButtonDown" MouseLeftButtonDown="HandleSurface_MouseLeftButtonDown">
+    <Grid x:Name="ShelfSurface" Background="Transparent" AllowDrop="True" DragOver="DropZone_DragOver" Drop="DropZone_Drop" DragLeave="DropZone_DragLeave" PreviewMouseLeftButtonDown="ShelfSurface_PreviewMouseLeftButtonDown" MouseLeftButtonDown="HandleSurface_MouseLeftButtonDown"
+          PreviewMouseMove="Items_PreviewMouseMove" PreviewMouseLeftButtonUp="Items_PreviewMouseLeftButtonUp"
+          LostMouseCapture="Items_LostMouseCapture">
         <!-- Nearly invisible fill keeps the transparent edge reliably hit-testable on Windows. -->
         <Border x:Name="EdgeTrigger" Width="4" HorizontalAlignment="Left" Background="#01000000" IsHitTestVisible="True" />
         <ui:Button x:Name="HandleButton" Content="←" Width="24" Height="96" HorizontalAlignment="Left" VerticalAlignment="Center" Click="HandleButton_Click" Visibility="Collapsed" Background="#CCFFFFFF" Foreground="#253044" FontSize="14" FontWeight="Bold" BorderThickness="0" ToolTip="" />
@@ -63,7 +65,7 @@
                 </StackPanel>
                 <Button DockPanel.Dock="Right" Content="×" Width="30" Height="30" Padding="0" FontSize="18" Click="CloseButton_Click" Background="Transparent" Foreground="#A9B5C9" BorderThickness="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
             </DockPanel>
-            <Border x:Name="DropHint" Grid.Row="1" Margin="0,16,0,12" Padding="12" Background="#121B2C" CornerRadius="12" PreviewMouseLeftButtonDown="DropHint_PreviewMouseLeftButtonDown" PreviewMouseMove="DropHint_PreviewMouseMove" PreviewMouseLeftButtonUp="DropHint_PreviewMouseLeftButtonUp">
+            <Border x:Name="DropHint" Grid.Row="1" Margin="0,16,0,12" Padding="12" Background="#121B2C" CornerRadius="12">
                 <StackPanel>
                     <TextBlock x:Name="DropTitleText" Text="把文件拖到这里" Foreground="#DCE6F7" FontSize="14" FontWeight="SemiBold" />
                     <TextBlock x:Name="DropDescriptionText" Text="支持多个文件和文件夹，应用只保存原路径" Foreground="#8492AA" FontSize="11" Margin="0,4,0,0" />
@@ -74,8 +76,6 @@
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
                      SelectionMode="Extended" SelectionChanged="ItemsList_SelectionChanged"
-                     PreviewMouseMove="Items_PreviewMouseMove" PreviewMouseLeftButtonDown="Items_PreviewMouseLeftButtonDown"
-                     PreviewMouseLeftButtonUp="Items_PreviewMouseLeftButtonUp" LostMouseCapture="Items_LostMouseCapture"
                      MouseDoubleClick="Items_MouseDoubleClick">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
