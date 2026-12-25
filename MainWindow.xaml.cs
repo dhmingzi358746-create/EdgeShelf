@@ -560,8 +560,7 @@ public partial class MainWindow : Window
                 : LogicalTreeHelper.GetParent(source);
         }
 
-        ItemsList.SelectedItems.Clear();
-        _dragSelection.Clear();
+        ClearSelection();
     }
 
     private void Items_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -709,6 +708,11 @@ public partial class MainWindow : Window
 
     private void DropHint_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (_marqueePending && _pendingClickItem is null)
+        {
+            ClearSelection();
+        }
+
         if (_marqueeSelecting) e.Handled = true;
         EndPointerSelection();
     }
@@ -753,6 +757,14 @@ public partial class MainWindow : Window
             }
 
             e.Handled = true;
+        }
+
+        // A click on list whitespace cancels the current selection. A drag
+        // from that same whitespace has already left the pending state and
+        // keeps the new marquee selection.
+        if (_marqueePending && _pendingClickItem is null)
+        {
+            ClearSelection();
         }
 
         if (_marqueeSelecting) e.Handled = true;
@@ -800,10 +812,14 @@ public partial class MainWindow : Window
         var distance = Math.Min(0, point.Y - band) + Math.Max(0, point.Y - ItemsList.ActualHeight + band);
         var offset = _listScroll.VerticalOffset;
         var target = Math.Clamp(offset + Math.Clamp(distance / band, -1, 1) * 24, 0, _listScroll.ScrollableHeight);
-        if (target == offset) return;
+        if (target != offset)
+        {
+            _listScroll.ScrollToVerticalOffset(target);
+            _listScroll.UpdateLayout();
+        }
 
-        _listScroll.ScrollToVerticalOffset(target);
-        _listScroll.UpdateLayout();
+        // Re-evaluate even when the offset did not change. This covers the
+        // frame in which WPF has recycled virtualized rows at a scroll edge.
         UpdateMarqueeSelection(point);
     }
 
@@ -820,6 +836,13 @@ public partial class MainWindow : Window
 
         selection.Intersect(new Rect(ItemsList.RenderSize));
         var (start, end) = RowsIn(selection);
+        // Virtualized rows can be empty for one layout frame while scrolling.
+        // Keep the previous range and let the timer retry instead of removing
+        // all selected items for that transient frame.
+        if (start < 0 || end <= start)
+        {
+            return;
+        }
         // Virtualized rows between the original card and the viewport still belong to the range.
         if (start >= 0)
         {
@@ -866,6 +889,12 @@ public partial class MainWindow : Window
         Change(start, Math.Min(_rangeStart, end), true);
         Change(Math.Max(_rangeEnd, start), end, true);
         (_rangeStart, _rangeEnd) = (start, end);
+    }
+
+    private void ClearSelection()
+    {
+        ItemsList.SelectedItems.Clear();
+        _dragSelection.Clear();
     }
 
     private static Rect MakeRect(WpfPoint first, WpfPoint second) => new(
