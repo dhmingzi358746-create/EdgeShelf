@@ -10,7 +10,7 @@ Windows 10 / 11 x64 · 中文 / English · No separate .NET installation needed
 
 [简体中文](README.md) · **English**
 
-**Download v0.1.4** · [Windows portable ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.zip) · [Standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.exe) · [Latest release](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
+**Download v0.1.5** · [Windows portable ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.5/EdgeShelf-v0.1.5-win-x64.zip) · [Standalone EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.5/EdgeShelf-v0.1.5-win-x64.exe) · [Latest release](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
 
 **Source available · Noncommercial use only** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
@@ -48,7 +48,7 @@ If EdgeShelf saves you time, give it a **Star** or share feedback in [Issues](ht
 | Cross-app screenshot workflow | Capture with Windows `Win + Shift + S`, WeChat `Alt + A`, QQ `Ctrl + Alt + A`, or other screenshot shortcuts; clipboard images are added automatically |
 | Files and folders | Drop multiple items from File Explorer; cards show filenames, and only the original paths are stored |
 | Combine images into a PDF | Select images, right-click to create a multi-page PDF, then drag the generated PDF into an AI chat or another application that accepts PDFs |
-| Box selection and multi-file drag | Start box selection on unselected cards, list whitespace, or the top drop-hint area; drag a selected card to export the group, or click whitespace to clear selection |
+| Box selection and multi-file drag | Drag from an unselected card or empty space to select a range across screens. Drag the group by any selected card, or click a gap between cards or any other empty space on the shelf to clear the selection |
 | Collapsible edge panel | Hover reveals the handle; clicking opens the shelf; incoming file drags expand it automatically; the shelf stays open while a card menu is open and retracts about 3 seconds after the menu closes and the pointer is outside |
 | Preview and pinning | Screenshot thumbnails and double-click preview; shelf files remain draggable while previews are open; pinning prevents automatic expiry |
 | Screenshot retention | Keep captures for 1 hour, 24 hours, 7 days, or forever; the default is 24 hours |

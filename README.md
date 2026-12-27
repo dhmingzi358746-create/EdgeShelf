@@ -10,7 +10,7 @@ Windows 10 / 11 x64 · 中文 / English · 无需另装 .NET
 
 **简体中文** · [English](README.en.md)
 
-**立即下载 v0.1.4** · [Windows 便携 ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.zip) · [单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.4/EdgeShelf-v0.1.4-win-x64.exe) · [查看最新版本](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
+**立即下载 v0.1.5** · [Windows 便携 ZIP](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.5/EdgeShelf-v0.1.5-win-x64.zip) · [单文件 EXE](https://github.com/dhmingzi358746-create/EdgeShelf/releases/download/v0.1.5/EdgeShelf-v0.1.5-win-x64.exe) · [查看最新版本](https://github.com/dhmingzi358746-create/EdgeShelf/releases/latest)
 
 **源码公开 · 仅限非商业用途** — [PolyForm Noncommercial 1.0.0](LICENSE.md)
 
@@ -48,7 +48,7 @@ Windows 10 / 11 x64 · 中文 / English · 无需另装 .NET
 | 多软件截图收纳 | 使用 Windows `Win + Shift + S`、微信 `Alt + A`、QQ `Ctrl + Alt + A` 等截图快捷键，剪贴板中的图片自动进入侧栏 |
 | 文件与文件夹中转 | 从资源管理器拖入多个项目，卡片显示文件名；记录原路径，不另行复制原文件 |
 | 图片合并为 PDF | 选中多张图片后右键，合并为多页 PDF，生成的 PDF 会加入侧栏，可拖入支持 PDF 的 AI 对话或其他软件 |
-| 框选与批量拖出 | 从未选中的卡片、列表空白处或顶部提示区框选；从已选卡片上左键拖出整组，单击空白处取消选中 |
+| 框选与批量拖出 | 从未选卡片或空白处开始框选，滚动时保留框内所有文件。拖动已选卡片可拖出整组，单击卡片间隙或侧栏其他空白处可取消选择 |
 | 贴边收起 | 普通悬停显示把手，点击把手展开；外部文件拖到边缘时自动展开；卡片右键菜单打开时保持展开，菜单关闭且鼠标移出侧栏后约 3 秒收起 |
 | 预览与固定 | 截图缩略图、双击截图预览；预览打开时仍可拖动侧栏文件；右键固定，让截图不受自动过期清理影响 |
 | 保留时间 | 截图可保留 1 小时、24 小时、7 天或永久，默认 24 小时 |
